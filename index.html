@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Daystar Visuals · Gallery Progress</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital@0;1&family=Jost:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#e2e0dc;--card:#eceae6;--ink:#3d3835;--mute:#7d766f;--line:#cfccc6;--acc:#6e3b2c;--accsoft:#d7d1ca;--warn:#d9d2c8;--warnink:#4f3326;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#221f1d;--card:#2b2724;--ink:#ece7e1;--mute:#a39b92;--line:#413b36;--acc:#d9a58f;--accsoft:#3a2e29;--warn:#3a3128;--warnink:#e6cdb0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#221f1d;--card:#2b2724;--ink:#ece7e1;--mute:#a39b92;--line:#413b36;--acc:#d9a58f;--accsoft:#3a2e29;--warn:#3a3128;--warnink:#e6cdb0;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.55 "Crimson Text",Georgia,serif}
+main{max-width:680px;margin:0 auto;padding:32px 20px 48px}
+.sans{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.eyebrow{font:600 12px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+h1{font-size:32px;line-height:1.15;margin:10px 0 4px;font-weight:600}
+.sub{color:var(--mute);margin:0 0 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px}
+.now{font-size:14px;color:var(--mute)}.now b{display:block;font-size:26px;color:var(--ink);font-weight:600;margin-top:2px}
+.eta{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.pill{background:var(--accsoft);border-radius:999px;padding:6px 14px;font:500 14px system-ui,sans-serif}
+.steps{display:flex;margin:26px 0 8px;position:relative}
+.step{flex:1;text-align:center;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;position:relative}
+.step::before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:3px;background:var(--line);z-index:0}
+.step:first-child::before{display:none}
+.step.done::before,.step.cur::before{background:var(--acc)}
+.dot{position:relative;z-index:1;width:32px;height:32px;margin:0 auto 8px;border-radius:50%;background:var(--card);border:3px solid var(--line);display:grid;place-items:center;font:700 13px system-ui,sans-serif;color:var(--mute)}
+.done .dot{background:var(--acc);border-color:var(--acc);color:#fff}
+.cur .dot{border-color:var(--acc);color:var(--acc);box-shadow:0 0 0 5px var(--accsoft)}
+.sel .lbl{color:var(--ink);text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:5px}
+.lbl{font:600 13px system-ui,sans-serif;color:var(--mute)}
+.cur .lbl,.done .lbl{color:var(--ink)}
+.detail{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.detail h3{margin:0 0 4px;font-size:18px}.detail p{margin:0;color:var(--mute)}
+.hint{font:12px system-ui,sans-serif;color:var(--mute);text-align:center;margin:0}
+.note{background:var(--warn);color:var(--warnink);border-radius:12px;padding:14px 18px;font:15px/1.5 system-ui,sans-serif;margin-bottom:16px}
+.fine{color:var(--mute);font-size:14px;margin:20px 4px 0}
+.done-card{text-align:center}
+details.owner{margin-top:32px;border:1px dashed var(--line);border-radius:12px;padding:12px 16px;font-family:system-ui,sans-serif;font-size:14px}
+details.owner summary{cursor:pointer;color:var(--mute)}
+.owner label{display:block;margin:12px 0 4px;font-weight:600}
+.owner input,.owner select,.owner textarea{width:100%;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.row{display:flex;gap:8px}
+button.save{margin-top:14px;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 18px;font:600 14px system-ui,sans-serif;cursor:pointer}
+button.save:disabled{opacity:.5}
+.logo{width:min(380px,82%);aspect-ratio:900/214;margin:4px auto 14px;font-size:0;background:var(--acc);-webkit-mask:url(logo.png) center/contain no-repeat;mask:url(logo.png) center/contain no-repeat}
+.eyebrow,.lbl,.pill,.hint,.dot,.note,details.owner,.owner input,.owner select,.owner textarea,button.save{font-family:Jost,system-ui,sans-serif}
+.eyebrow{text-align:center;font-weight:400;letter-spacing:.22em}
+h1{font-style:italic;font-weight:400;text-align:center;font-size:30px;margin-top:26px}
+.sub{text-align:center;font-style:italic;font-size:20px}
+.card,.note,.pill,details.owner,.owner input,.owner select,.owner textarea,button.save{border-radius:0}
+.pill{background:none;border:1px solid var(--line);font-size:13px;letter-spacing:.04em}
+.lbl{font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
+.now{text-align:center}.now b{font-style:italic;font-weight:400;font-size:30px}
+.eta{justify-content:center}
+.detail{text-align:center}.detail h3{font-style:italic;font-weight:400;font-size:22px}
+.fine{font-style:italic;text-align:center}
+button.save{text-transform:uppercase;letter-spacing:.14em;font-size:12px}
+@media (max-width:520px){.lbl{font-size:9.5px;letter-spacing:.06em}.dot{width:28px;height:28px}.step::before{top:13px}}
+.step{cursor:default}
+.login{max-width:420px;margin-left:auto;margin-right:auto}.login label{display:block;font:500 12px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
+.login input{width:100%;padding:12px;margin-bottom:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:18px "Crimson Text",Georgia,serif;border-radius:0}
+.login .save{width:100%}.err{color:var(--acc);font:14px Jost,sans-serif;min-height:20px;margin:8px 0 0}
+.out{background:none;border:0;color:var(--mute);font:13px Jost,sans-serif;text-decoration:underline;cursor:pointer;display:block;margin:18px auto 0}
+.step{cursor:default}
+.step{cursor:pointer}
+h1{font-style:normal}
+.detail h3,.now b{font-style:normal;font-weight:500;text-transform:uppercase;letter-spacing:.1em}
+.now b{font-size:24px}.detail h3{font-size:18px}
+.admin pre{background:var(--card);border:1px solid var(--line);padding:12px;overflow-x:auto;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all}
+.admin h2{font:500 13px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:22px 0 6px}
+.admin label{display:block;font:500 12px Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:12px 0 6px}
+.admin input,.admin select,.admin textarea{width:100%;padding:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:17px "Crimson Text",Georgia,serif;border-radius:0}
+.admin button{margin-top:8px;background:none;border:1px solid var(--acc);color:var(--acc);padding:6px 14px;font:500 12px Jost,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+</style></head><body>
+<main id="app"></main>
+<script>
+(function(){
+var STAGES=["Back Up","Culling","Editing","Finishing Touches","Delivery"];
+function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9\s]/g,'').replace(/\s+/g,' ').trim();}
+function hex(u){return Array.prototype.map.call(u,function(x){return x.toString(16).padStart(2,'0');}).join('');}
+async function key(name,code){var h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(norm(name)+'|'+code.trim().toLowerCase()));return hex(new Uint8Array(h));}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function D(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+function fmt(d){return d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});}
+var app=document.getElementById('app'),cur=null,sel=-1;
+var DESC=["All of your photos are backed up twice on my hard drive, and your SD cards are stored safely.","I go through every photo and choose the best ones for your gallery! I usually review your gallery twice to make sure I haven\u2019t missed anything.","Doing my magic to make sure every image looks its best!","A final polish and quality check on every image.","Your gallery is ready! You should receive an email from my CRM with your gallery link and download PIN. Be sure to download and back up all of your photos!"];
+function field(p,l,type){var w=el('div');w.appendChild(el('label',null,l));var i=el('input');i.type=type||'text';w.appendChild(i);p.appendChild(w);return i;}
+async function load(id){try{var r=await fetch('data/'+id+'.json',{cache:'no-store'});if(!r.ok)return false;cur=await r.json();sel=-1;history.replaceState(null,'','#'+id);return true;}catch(e){return false;}}
+function head(){app.appendChild(el('div','logo','Daystar Visuals'));app.appendChild(el('div','eyebrow','Gallery progress'));}
+function render(){app.textContent='';head();if(cur)clientView();else loginView();}
+function loginView(){
+ app.appendChild(el('h1',null,'Welcome'));
+ app.appendChild(el('p','sub','Enter your name and the code I sent you to see where your gallery is.'));
+ var c=el('div','card login'),n=field(c,'Your name'),k=field(c,'Your code','password'),err=el('p','err'),b=el('button','save','View my progress');
+ c.appendChild(err);
+ async function go(){
+  if(!n.value.trim()||!k.value.trim()){err.textContent='Please enter both your name and code.';return;}
+  b.disabled=true;b.textContent='Checking\u2026';
+  if(await load(await key(n.value,k.value)))render();
+  else{b.disabled=false;b.textContent='View my progress';err.textContent='We couldn\u2019t find that name and code. Please check them and try again.';}
+ }
+ b.onclick=go;n.onkeydown=k.onkeydown=function(e){if(e.key==='Enter')go();};
+ c.appendChild(b);app.appendChild(c);
+}
+function clientView(){
+ var S=cur,d=D(S.shoot);d.setDate(d.getDate()+(S.unit==='weeks'?7:1)*S.amount);if(sel<0)sel=S.stage;
+ app.appendChild(el('h1',null,S.client));app.appendChild(el('p','sub',fmt(D(S.shoot))));
+ if(S.note){var n=el('div','note');n.appendChild(el('strong',null,'A quick update: '));n.appendChild(document.createTextNode(S.note));app.appendChild(n);}
+ var c=el('div','card'),now=el('div','now','Right now');now.appendChild(el('b',null,STAGES[S.stage]));c.appendChild(now);
+ var e=el('div','eta');e.appendChild(el('span','pill','Your gallery is expected on '+fmt(d)));c.appendChild(e);
+ var st=el('div','steps');
+ STAGES.forEach(function(s,i){
+  var b=el('button','step'+(i<S.stage?' done':'')+(i==S.stage?' cur':'')+(i==sel?' sel':''));b.onclick=function(){sel=i;render();};
+  b.appendChild(el('div','dot',i<S.stage?'\u2713':String(i+1)));b.appendChild(el('div','lbl',s));st.appendChild(b);
+ });
+ c.appendChild(st);c.appendChild(el('p','hint','Tap a step to learn more'));
+ var dt=el('div','detail');dt.appendChild(el('h3',null,STAGES[sel]));dt.appendChild(el('p',null,DESC[sel]));c.appendChild(dt);app.appendChild(c);
+ app.appendChild(el('p','fine','I do my very best to deliver by the estimated date, and I can\u2019t wait for you to see your photos! If anything comes up that changes the timeline, I\u2019ll update this page and also let you know via email or text.'));
+ app.appendChild(el('p','fine','This site was last updated on '+fmt(D(S.updated))+'.'));
+ var o=el('button','out','Sign out');o.onclick=function(){cur=null;sel=-1;history.replaceState(null,'',location.pathname);render();};app.appendChild(o);
+}
+render();
+var h=location.hash.slice(1);if(/^[0-9a-f]{64}$/.test(h))load(h).then(function(ok){if(ok)render();});
+})();
+</script></body></html>
