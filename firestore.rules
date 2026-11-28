@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /clients/{id} {
+      // Clients can open their own record only if they know its (hashed) id. Nobody can list all clients.
+      allow get: if true;
+      // Only you can list, add, edit or delete. Replace with your Google account email.
+      allow list, write: if request.auth != null
+        && request.auth.token.email == "YOUR_EMAIL@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+  }
+}
