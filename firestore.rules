@@ -6,7 +6,7 @@ service cloud.firestore {
       allow get: if true;
       // Only you can list, add, edit or delete. Replace with your Google account email.
       allow list, write: if request.auth != null
-        && request.auth.token.email == "YOUR_EMAIL@gmail.com"
+        && request.auth.token.email == "mataharikinanti@gmail.com"
         && request.auth.token.email_verified == true;
     }
   }
