@@ -71,7 +71,8 @@ h1{font-style:normal}
 .admin button{margin-top:8px;background:none;border:1px solid var(--acc);color:var(--acc);padding:6px 14px;font:500 12px Jost,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
 </style></head><body>
 <main id="app"></main>
-<script>
+<script type="module">
+import { db, doc, getDoc } from "./firebase-config.js";
 (function(){
 var STAGES=["Back Up","Culling","Editing","Finishing Touches","Delivery"];
 function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9\s]/g,'').replace(/\s+/g,' ').trim();}
@@ -83,7 +84,7 @@ function fmt(d){return d.toLocaleDateString(undefined,{weekday:'long',month:'lon
 var app=document.getElementById('app'),cur=null,sel=-1;
 var DESC=["All of your photos are backed up twice on my hard drive, and your SD cards are stored safely.","I go through every photo and choose the best ones for your gallery! I usually review your gallery twice to make sure I haven\u2019t missed anything.","Doing my magic to make sure every image looks its best!","A final polish and quality check on every image.","Your gallery is ready! You should receive an email from my CRM with your gallery link and download PIN. Be sure to download and back up all of your photos!"];
 function field(p,l,type){var w=el('div');w.appendChild(el('label',null,l));var i=el('input');i.type=type||'text';w.appendChild(i);p.appendChild(w);return i;}
-async function load(id){try{var r=await fetch('data/'+id+'.json',{cache:'no-store'});if(!r.ok)return false;cur=await r.json();sel=-1;history.replaceState(null,'','#'+id);return true;}catch(e){return false;}}
+async function load(id){try{var r=await getDoc(doc(db,'clients',id));if(!r.exists())return false;cur=r.data();sel=-1;history.replaceState(null,'','#'+id);return true;}catch(e){return false;}}
 function head(){app.appendChild(el('div','logo','Daystar Visuals'));app.appendChild(el('div','eyebrow','Gallery progress'));}
 function render(){app.textContent='';head();if(cur)clientView();else loginView();}
 function loginView(){
