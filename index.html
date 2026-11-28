@@ -114,7 +114,7 @@ function loginView(){
 function clientView(){
  var S=cur,d=D(S.shoot);d.setDate(d.getDate()+(S.unit==='weeks'?7:1)*S.amount);if(sel<0)sel=S.stage;
  app.appendChild(el('h1',null,S.client));app.appendChild(el('p','sub',fmt(D(S.shoot))));
- if(S.note){var n=el('div','note');n.appendChild(el('strong',null,'A quick update: '));n.appendChild(document.createTextNode(S.note));app.appendChild(n);}
+ if(S.note){var n=el('div','note');n.appendChild(el('strong',null,'A note from Ari: '));n.appendChild(document.createTextNode(S.note));app.appendChild(n);}
  var c=el('div','card'),now=el('div','now','Right now');now.appendChild(el('b',null,STAGES[S.stage]));c.appendChild(now);
  var e=el('div','eta');e.appendChild(el('span','pill','Your gallery is expected on '+fmt(d)));c.appendChild(e);
  var st=el('div','steps');
