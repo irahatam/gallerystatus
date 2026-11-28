@@ -114,7 +114,7 @@ function clientView(){
  });
  c.appendChild(st);c.appendChild(el('p','hint','Tap a step to learn more'));
  var dt=el('div','detail');dt.appendChild(el('h3',null,STAGES[sel]));dt.appendChild(el('p',null,DESC[sel]));c.appendChild(dt);app.appendChild(c);
- app.appendChild(el('p','fine','I do my very best to deliver by the estimated date, and I can\u2019t wait for you to see your photos! If anything comes up that changes the timeline, I\u2019ll update this page and also let you know via email or text.'));
+ app.appendChild(el('p','fine','I do my very best to deliver by the estimated date, and I can\u2019t wait for you to see your photos! <br> If anything comes up that changes the timeline, I\u2019ll update this page and also let you know via email or text.'));
  app.appendChild(el('p','fine','This site was last updated on '+fmt(D(S.updated))+'.'));
  var o=el('button','out','Sign out');o.onclick=function(){cur=null;sel=-1;history.replaceState(null,'',location.pathname);render();};app.appendChild(o);
 }
