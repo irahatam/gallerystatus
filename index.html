@@ -82,7 +82,11 @@ import { db, doc, getDoc } from "./firebase-config.js";
 var STAGES=["Back Up","Culling","Editing","Finishing Touches","Delivery"];
 function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9\s]/g,'').replace(/\s+/g,' ').trim();}
 function hex(u){return Array.prototype.map.call(u,function(x){return x.toString(16).padStart(2,'0');}).join('');}
-async function key(name,code){var h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(norm(name)+'|'+code.trim().toLowerCase()));return hex(new Uint8Array(h));}
+async function sha(t){var h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return hex(new Uint8Array(h));}
+function canonName(s){return norm(s).split(' ').filter(function(w){return w&&w!=='and';}).sort().join(' ');}
+function canonCode(c){return c.toLowerCase().replace(/[^a-z0-9]/g,'');}
+async function key(name,code){return sha(canonName(name)+'|'+canonCode(code));}
+async function legacyKey(name,code){return sha(norm(name)+'|'+code.trim().toLowerCase());}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
 function D(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
 function fmt(d){return d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});}
@@ -99,7 +103,7 @@ function loginView(){
  async function go(){
   if(!n.value.trim()||!k.value.trim()){err.textContent='Please enter both your name and code.';return;}
   b.disabled=true;b.textContent='Checking\u2026';
-  if(await load(await key(n.value,k.value)))render();
+  if(await load(await key(n.value,k.value))||await load(await legacyKey(n.value,k.value)))render();
   else{b.disabled=false;b.textContent='View gallery status';err.textContent='We couldn\u2019t find that name and code. Please check them and try again.';}
  }
  b.onclick=go;n.onkeydown=k.onkeydown=function(e){if(e.key==='Enter')go();};
