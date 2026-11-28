@@ -106,22 +106,25 @@ async function refresh(list){
   rows.forEach(function(r){list.appendChild(editor(r.id,r.d));});
  }catch(e){list.appendChild(el('p','err','This Google account is not allowed to manage clients, or the Firestore rules are not set up yet.'));}
 }
+function shootFrom(code){var c=canonCode(code),m,d,y;
+ if(/^\d{6}$/.test(c)){m=+c.slice(0,2);d=+c.slice(2,4);y=2000+ +c.slice(4,6);}else if(/^\d{8}$/.test(c)){m=+c.slice(0,2);d=+c.slice(2,4);y=+c.slice(4,8);}else return null;
+ var t=new Date(y,m-1,d);if(t.getFullYear()!==y||t.getMonth()!==m-1||t.getDate()!==d)return null;
+ return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');}
 function editor(id,d){
  var isNew=!id;d=d||{client:'',code:'',shoot:'',amount:4,unit:'weeks',stage:0,note:''};
  var c=el('div','card');c.appendChild(el('h3',null,isNew?'Add a client':d.client));
- var nm,cd;
- if(isNew){nm=f(c,'Client name (any order works, e.g. Marshall and Lily)',el('input'));cd=f(c,'Their code (not case-sensitive)',el('input'));}
- else c.appendChild(el('p','fine','Login code: '+d.code));
- var sh=f(c,'Shoot date',el('input'));sh.type='date';sh.value=d.shoot;
+ var nm,cd,pv;
+ if(isNew){nm=f(c,'Client name (any order works, e.g. Marshall and Lily)',el('input'));cd=f(c,'Their code = the shoot date (mmddyy)',el('input'));cd.placeholder='e.g. 061426';cd.inputMode='numeric';pv=el('p','fine');c.appendChild(pv);cd.oninput=function(){var z=shootFrom(cd.value);pv.textContent=z?'Shoot date: '+fmt(D(z)):'';};}
+ else c.appendChild(el('p','fine','Shoot date: '+fmt(D(d.shoot))+' \u00b7 Login code: '+d.code));
  var am=el('input');am.type='number';am.min=1;am.value=d.amount;var un=el('select');['days','weeks'].forEach(function(u){var o=el('option',null,u);o.value=u;un.appendChild(o);});un.value=d.unit;
  var r=el('div','row');r.appendChild(am);r.appendChild(un);f(c,'Delivery is this long after the shoot',r);
  var sg=el('select');STAGES.forEach(function(s,i){var o=el('option',null,s);o.value=i;sg.appendChild(o);});sg.value=d.stage;f(c,'Current stage',sg);
  var nt=f(c,'Delay or update note (leave blank for none)',el('textarea'));nt.rows=2;nt.value=d.note||'';
  var msg=el('p','err');c.appendChild(msg);
  c.appendChild(btn(isNew?'Add client':'Save changes',async function(){
-  var data={shoot:sh.value,amount:Math.max(1,+am.value||1),unit:un.value,stage:+sg.value,note:nt.value.trim(),updated:today()};
+  var data={shoot:isNew?shootFrom(cd.value):d.shoot,amount:Math.max(1,+am.value||1),unit:un.value,stage:+sg.value,note:nt.value.trim(),updated:today()};
   try{
-   if(isNew){if(!nm.value.trim()||!cd.value.trim()||!sh.value){msg.textContent='Name, code and shoot date are required.';return;}
+   if(isNew){if(!nm.value.trim()||!data.shoot){msg.textContent='Enter the client name and a code in the shoot-date format (mmddyy).';return;}
     await setDoc(doc(db,'clients',await key(nm.value,cd.value)),Object.assign({client:nm.value.trim(),code:cd.value.trim()},data));draw();}
    else{await updateDoc(doc(db,'clients',id),data);msg.style.color='var(--mute)';msg.textContent='Saved. Clients see it right away.';}
   }catch(e){msg.textContent='Could not save: '+e.code;}
