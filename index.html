@@ -85,15 +85,17 @@ function hex(u){return Array.prototype.map.call(u,function(x){return x.toString(
 async function sha(t){var h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return hex(new Uint8Array(h));}
 function canonName(s){return norm(s).split(' ').filter(function(w){return w&&w!=='and';}).sort().join(' ');}
 function canonCode(c){return c.toLowerCase().replace(/[^a-z0-9]/g,'');}
-async function key(name,code){return sha(canonName(name)+'|'+canonCode(code));}
+async function key(name,code){return canonName(name).replace(/ /g,'-')+'-'+canonCode(code);}
+function nameKey(name){return canonName(name).replace(/ /g,'-');}
+async function hashKey(name,code){return sha(canonName(name)+'|'+canonCode(code));}
 async function legacyKey(name,code){return sha(norm(name)+'|'+code.trim().toLowerCase());}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
 function D(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
 function fmt(d){return d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});}
 var app=document.getElementById('app'),cur=null,sel=-1;
-var DESC=["All of your photos are backed up twice on my hard drive, loaded onto Lightroom for me to start culling, and the SD cards that I used are stored safely.","I go through every photo and choose the best ones for your gallery! I usually review your gallery twice to make sure I haven\u2019t missed anything.","Doing my magic to make sure every image looks its best!","A final polish and quality check on every image. At this stage, I go through your gallery website on my computer and phone to make sure everything looks good. I occasionally spend multiple days to check so I can look at your gallery with fresh eyes!","Your gallery is ready! You should have received an email with your gallery link and download PIN. Be sure to download and back up all of your photos!"];
+var DESC=["All of your photos are backed up twice on my hard drive, loaded onto Lightroom for me to start culling, and the SD cards that I used are stored safely.","I go through every photo and choose the best ones for your gallery! I usually review your gallery twice to make sure I haven\u2019t missed anything.","Doing my magic to make sure every image looks its best!","A final polish and quality check on every image. At this stage, I go through your gallery on my computer and on your gallery website on my phone to make sure everything looks good. I occasionally spend multiple days to check so I can look at your gallery with fresh eyes!","Your gallery is ready! You should have received an email with your gallery link and download PIN. Be sure to download and back up all of your photos!"];
 function field(p,l,type,ph){var w=el('div');w.appendChild(el('label',null,l));var i=el('input');i.type=type||'text';if(ph)i.placeholder=ph;i.autocomplete='off';i.autocapitalize='none';w.appendChild(i);p.appendChild(w);return i;}
-async function load(id){try{var r=await getDoc(doc(db,'clients',id));if(!r.exists())return false;cur=r.data();sel=-1;history.replaceState(null,'','#'+id);return true;}catch(e){return false;}}
+async function load(id,code){try{var r=await getDoc(doc(db,'clients',id));if(!r.exists())return false;if(code!=null&&canonCode(r.data().code||'')!==canonCode(code))return false;cur=r.data();sel=-1;history.replaceState(null,'','#'+id);return true;}catch(e){return false;}}
 function head(){app.appendChild(el('div','logo','Daystar Visuals'));app.appendChild(el('div','eyebrow','Gallery status'));}
 function render(){app.textContent='';head();if(cur)clientView();else loginView();}
 function loginView(){
@@ -103,7 +105,7 @@ function loginView(){
  async function go(){
   if(!n.value.trim()||!k.value.trim()){err.textContent='Please enter both your name and code.';return;}
   b.disabled=true;b.textContent='Checking\u2026';
-  if(await load(await key(n.value,k.value))||await load(await legacyKey(n.value,k.value)))render();
+  if(await load(nameKey(n.value),k.value)||await load(await key(n.value,k.value))||await load(await hashKey(n.value,k.value))||await load(await legacyKey(n.value,k.value)))render();
   else{b.disabled=false;b.textContent='View gallery status';err.textContent='We couldn\u2019t find that name and code. Please check them and try again.';}
  }
  b.onclick=go;n.onkeydown=k.onkeydown=function(e){if(e.key==='Enter')go();};
@@ -127,6 +129,6 @@ function clientView(){
  var o=el('button','out','Sign out');o.onclick=function(){cur=null;sel=-1;history.replaceState(null,'',location.pathname);render();};app.appendChild(o);
 }
 render();
-var h=location.hash.slice(1);if(/^[0-9a-f]{64}$/.test(h))load(h).then(function(ok){if(ok)render();});
+var h=location.hash.slice(1);if(/^[a-z0-9-]{3,200}$/.test(h))load(h).then(function(ok){if(ok)render();});
 })();
 </script></body></html>
