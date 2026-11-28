@@ -71,8 +71,8 @@ h1{font-style:normal}
 .admin button{margin-top:8px;background:none;border:1px solid var(--acc);color:var(--acc);padding:6px 14px;font:500 12px Jost,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
 </style></head><body>
 <main id="app" class="admin"></main>
-<script>
-(function(){
+<script type="module">
+import { db, auth, doc, getDocs, setDoc, updateDoc, deleteDoc, collection, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "./firebase-config.js";
 var STAGES=["Back Up","Culling","Editing","Finishing Touches","Delivery"];
 function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9\s]/g,'').replace(/\s+/g,' ').trim();}
 function hex(u){return Array.prototype.map.call(u,function(x){return x.toString(16).padStart(2,'0');}).join('');}
@@ -80,25 +80,53 @@ async function key(name,code){var h=await crypto.subtle.digest('SHA-256',new Tex
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
 function D(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
 function fmt(d){return d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});}
-var app=document.getElementById('app');
-app.appendChild(el('div','logo','Daystar Visuals'));app.appendChild(el('div','eyebrow','Client page maker'));
-function f(l,n){var w=el('div');w.appendChild(el('label',null,l));w.appendChild(n);app.appendChild(w);return n;}
-var nm=f('Client name (what they type to log in)',el('input')),cd=f('Their code (not case-sensitive)',el('input')),sh=f('Shoot date',el('input'));sh.type='date';
-var am=el('input');am.type='number';am.min=1;am.value=4;var un=el('select');['days','weeks'].forEach(function(u){var o=el('option',null,u);o.value=u;un.appendChild(o);});un.value='weeks';
-var r=el('div','row');r.appendChild(am);r.appendChild(un);var w=el('div');w.appendChild(el('label',null,'Delivery is this long after the shoot'));w.appendChild(r);app.appendChild(w);
-var sg=el('select');STAGES.forEach(function(s,i){var o=el('option',null,s);o.value=i;sg.appendChild(o);});f('Current stage',sg);
-var nt=f('Delay or update note (leave blank for none)',el('textarea'));nt.rows=2;
-var out=el('div');app.appendChild(out);
-function box(title,text){out.appendChild(el('h2',null,title));var p=el('pre',null,text);out.appendChild(p);var b=el('button',null,'Copy');b.onclick=function(){navigator.clipboard.writeText(text);b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1200);};out.appendChild(b);}
-var t=0;
-async function update(){
- var my=++t;out.textContent='';
- if(!nm.value.trim()||!cd.value.trim()||!sh.value){out.appendChild(el('p','fine','Fill in the name, code and shoot date to see your file.'));return;}
- var id=await key(nm.value,cd.value);if(my!==t)return;
- var n=new Date(),u=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
- var j=JSON.stringify({client:nm.value.trim(),shoot:sh.value,amount:Math.max(1,+am.value||1),unit:un.value,stage:+sg.value,note:nt.value.trim(),updated:u},null,2);
- box('1. File name (put it in the data folder)','data/'+id+'.json');box('2. File contents',j);box('Direct link (adds to your site address)','index.html#'+id);
+var app=document.getElementById('app'),user=null;
+function today(){var n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');}
+app.appendChild(el('div','logo','Daystar Visuals'));app.appendChild(el('div','eyebrow','Client manager'));
+var body=el('div');app.appendChild(body);
+function f(p,l,n){var w=el('div');w.appendChild(el('label',null,l));w.appendChild(n);p.appendChild(w);return n;}
+function btn(t,fn){var b=el('button',null,t);b.onclick=fn;return b;}
+function draw(){
+ body.textContent='';
+ if(!user){var c=el('div','card');c.appendChild(el('p','fine','Sign in with the Google account you set in your Firestore rules.'));
+  c.appendChild(btn('Sign in with Google',function(){signInWithPopup(auth,new GoogleAuthProvider()).catch(function(e){c.appendChild(el('p','err','Sign-in failed: '+e.code));});}));body.appendChild(c);return;}
+ body.appendChild(el('p','fine','Signed in as '+user.email));body.appendChild(btn('Sign out',function(){signOut(auth);}));
+ body.appendChild(editor(null,null));
+ var list=el('div');body.appendChild(list);refresh(list);
 }
-[nm,cd,sh,am,un,sg,nt].forEach(function(x){x.oninput=update;x.onchange=update;});update();
-})();
+async function refresh(list){
+ list.textContent='';
+ try{var s=await getDocs(collection(db,'clients')),rows=[];s.forEach(function(d){rows.push({id:d.id,d:d.data()});});
+  rows.sort(function(a,b){return a.d.client.localeCompare(b.d.client);});
+  if(!rows.length)list.appendChild(el('p','fine','No clients yet. Add your first one above.'));
+  rows.forEach(function(r){list.appendChild(editor(r.id,r.d));});
+ }catch(e){list.appendChild(el('p','err','This Google account is not allowed to manage clients, or the Firestore rules are not set up yet.'));}
+}
+function editor(id,d){
+ var isNew=!id;d=d||{client:'',code:'',shoot:'',amount:4,unit:'weeks',stage:0,note:''};
+ var c=el('div','card');c.appendChild(el('h3',null,isNew?'Add a client':d.client));
+ var nm,cd;
+ if(isNew){nm=f(c,'Client name (what they type to log in)',el('input'));cd=f(c,'Their code (not case-sensitive)',el('input'));}
+ else c.appendChild(el('p','fine','Login code: '+d.code));
+ var sh=f(c,'Shoot date',el('input'));sh.type='date';sh.value=d.shoot;
+ var am=el('input');am.type='number';am.min=1;am.value=d.amount;var un=el('select');['days','weeks'].forEach(function(u){var o=el('option',null,u);o.value=u;un.appendChild(o);});un.value=d.unit;
+ var r=el('div','row');r.appendChild(am);r.appendChild(un);f(c,'Delivery is this long after the shoot',r);
+ var sg=el('select');STAGES.forEach(function(s,i){var o=el('option',null,s);o.value=i;sg.appendChild(o);});sg.value=d.stage;f(c,'Current stage',sg);
+ var nt=f(c,'Delay or update note (leave blank for none)',el('textarea'));nt.rows=2;nt.value=d.note||'';
+ var msg=el('p','err');c.appendChild(msg);
+ c.appendChild(btn(isNew?'Add client':'Save changes',async function(){
+  var data={shoot:sh.value,amount:Math.max(1,+am.value||1),unit:un.value,stage:+sg.value,note:nt.value.trim(),updated:today()};
+  try{
+   if(isNew){if(!nm.value.trim()||!cd.value.trim()||!sh.value){msg.textContent='Name, code and shoot date are required.';return;}
+    await setDoc(doc(db,'clients',await key(nm.value,cd.value)),Object.assign({client:nm.value.trim(),code:cd.value.trim()},data));draw();}
+   else{await updateDoc(doc(db,'clients',id),data);msg.style.color='var(--mute)';msg.textContent='Saved. Clients see it right away.';}
+  }catch(e){msg.textContent='Could not save: '+e.code;}
+ }));
+ if(!isNew){
+  c.appendChild(btn('Copy direct link',function(){navigator.clipboard.writeText(new URL('index.html',location.href).href+'#'+id);msg.style.color='var(--mute)';msg.textContent='Link copied. Only send it to this client.';}));
+  c.appendChild(btn('Delete',async function(){if(confirm('Delete '+d.client+' permanently?')){await deleteDoc(doc(db,'clients',id));draw();}}));
+ }
+ return c;
+}
+onAuthStateChanged(auth,function(u){user=u;draw();});
 </script></body></html>
