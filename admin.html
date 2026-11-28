@@ -116,10 +116,14 @@ function editor(id,d){
  var isNew=!id;d=d||{client:'',code:'',shoot:'',amount:4,unit:'weeks',stage:0,note:''};
  var c=el('div','card');c.appendChild(el('h3',null,isNew?'Add a client':d.client));
  var nm,cd,pv;
- if(isNew){nm=f(c,'Client name (any order works, e.g. Marshall and Lily)',el('input'));cd=f(c,'Their code = the shoot date (mmddyy)',el('input'));cd.placeholder='e.g. 061426';cd.inputMode='numeric';pv=el('p','fine');c.appendChild(pv);cd.oninput=function(){var z=shootFrom(cd.value);pv.textContent=z?'Shoot date: '+fmt(D(z)):'';};}
+ if(isNew){nm=f(c,'Client name (any order works, e.g. Marshall and Lily)',el('input'));cd=f(c,'Their code = the shoot date (mmddyy)',el('input'));cd.placeholder='e.g. 061426';cd.inputMode='numeric';pv=el('p','fine');c.appendChild(pv);cd.oninput=function(){var z=shootFrom(cd.value);pv.textContent=z?'Shoot date: '+fmt(D(z)):'';upd();};}
  else c.appendChild(el('p','fine','Shoot date: '+fmt(D(d.shoot))+' \u00b7 Login code: '+d.code));
  var am=el('input');am.type='number';am.min=1;am.value=d.amount;var un=el('select');['days','weeks'].forEach(function(u){var o=el('option',null,u);o.value=u;un.appendChild(o);});un.value=d.unit;
  var r=el('div','row');r.appendChild(am);r.appendChild(un);f(c,'Delivery is this long after the shoot',r);
+ var ex=el('p','fine');c.appendChild(ex);
+ function upd(){var z=isNew?shootFrom(cd.value):d.shoot;if(!z){ex.textContent='Enter the code (shoot date) to see the expected delivery date.';return;}
+  var t=D(z);t.setDate(t.getDate()+(un.value==='weeks'?7:1)*Math.max(1,+am.value||1));ex.textContent='Gallery expected on '+fmt(t);}
+ am.oninput=upd;am.onchange=upd;un.onchange=upd;upd();
  var sg=el('select');STAGES.forEach(function(s,i){var o=el('option',null,s);o.value=i;sg.appendChild(o);});sg.value=d.stage;f(c,'Current stage',sg);
  var nt=f(c,'Delay or update note (leave blank for none)',el('textarea'));nt.rows=2;nt.value=d.note||'';
  var msg=el('p','err');c.appendChild(msg);
