@@ -72,14 +72,16 @@ h1{font-style:normal}
 </style></head><body>
 <main id="app" class="admin"></main>
 <script type="module">
-import { db, auth, doc, getDocs, setDoc, updateDoc, deleteDoc, collection, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "./firebase-config.js";
+import { db, auth, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "./firebase-config.js";
 var STAGES=["Back Up","Culling","Editing","Finishing Touches","Delivery"];
 function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9\s]/g,'').replace(/\s+/g,' ').trim();}
 function hex(u){return Array.prototype.map.call(u,function(x){return x.toString(16).padStart(2,'0');}).join('');}
 async function sha(t){var h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return hex(new Uint8Array(h));}
 function canonName(s){return norm(s).split(' ').filter(function(w){return w&&w!=='and';}).sort().join(' ');}
 function canonCode(c){return c.toLowerCase().replace(/[^a-z0-9]/g,'');}
-async function key(name,code){return sha(canonName(name)+'|'+canonCode(code));}
+async function key(name,code){return canonName(name).replace(/ /g,'-')+'-'+canonCode(code);}
+function nameKey(name){return canonName(name).replace(/ /g,'-');}
+async function hashKey(name,code){return sha(canonName(name)+'|'+canonCode(code));}
 async function legacyKey(name,code){return sha(norm(name)+'|'+code.trim().toLowerCase());}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
 function D(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
@@ -125,7 +127,8 @@ function editor(id,d){
   var data={shoot:isNew?shootFrom(cd.value):d.shoot,amount:Math.max(1,+am.value||1),unit:un.value,stage:+sg.value,note:nt.value.trim(),updated:today()};
   try{
    if(isNew){if(!nm.value.trim()||!data.shoot){msg.textContent='Enter the client name and a code in the shoot-date format (mmddyy).';return;}
-    await setDoc(doc(db,'clients',await key(nm.value,cd.value)),Object.assign({client:nm.value.trim(),code:cd.value.trim()},data));draw();}
+    var nid=nameKey(nm.value);if((await getDoc(doc(db,'clients',nid))).exists()&&!confirm('A client with these names already exists. Replace them?'))return;
+    await setDoc(doc(db,'clients',nid),Object.assign({client:nm.value.trim(),code:cd.value.trim()},data));draw();}
    else{await updateDoc(doc(db,'clients',id),data);msg.style.color='var(--mute)';msg.textContent='Saved. Clients see it right away.';}
   }catch(e){msg.textContent='Could not save: '+e.code;}
  }));
